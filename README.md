@@ -46,8 +46,11 @@ An extra tab on `/sys-architecture` that finds professors, summarises their pape
 
    ```
    OPENALEX_API_KEY=...    # free: https://openalex.org/settings/api
-   ANTHROPIC_API_KEY=...   # paid; or run `ant auth login`: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+   NVIDIA_API_KEY=...      # free trial: https://build.nvidia.com
+   ANTHROPIC_API_KEY=...   # optional, used instead of NVIDIA when set; paid; or run `ant auth login`: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
    ```
+
+   Never prefix these with `REACT_APP_`: that would publish them. `OUTREACH_LLM=nim|claude` forces one, `NIM_MODEL` picks another NVIDIA model.
 
 2. Run `npm run outreach` in one terminal and `npm start` in another.
 3. Open `http://localhost:3000/myportfolio/#/sys-architecture` and choose **Outreach (local only)**.

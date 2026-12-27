@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { abstractText, findProfessors, groupByLastAuthor, toPaper } from './openalex.mjs';
-import { draftEmail, profileForPrompt } from './claude.mjs';
+import { draftEmail, profileForPrompt } from './llm.mjs';
+import { matches } from './nim.mjs';
+import { checkQuote } from './pdf.mjs';
 import { checkPdf, server } from './server.mjs';
 import { s2Id, scoreProfessor, topicFit } from './similarity.mjs';
 
@@ -95,8 +97,9 @@ test('other websites cannot call the API', async (t) => {
 
 test('Claude calls stream a schema-bound request and reject refusals', async (t) => {
   const real = globalThis.fetch;
+  process.env.OUTREACH_LLM = 'claude';
   process.env.ANTHROPIC_API_KEY ||= 'test-key';
-  t.after(() => { globalThis.fetch = real; });
+  t.after(() => { globalThis.fetch = real; delete process.env.OUTREACH_LLM; });
   let stop = 'end_turn';
   let sent;
   globalThis.fetch = async (_url, init) => {
@@ -118,4 +121,30 @@ test('Claude calls stream a schema-bound request and reject refusals', async (t)
   assert.equal(sent.output_config.format.type, 'json_schema');
   stop = 'refusal';
   await assert.rejects(draftEmail(input), /refusal/);
+});
+
+test('quotes are checked against the page text', () => {
+  const pages = ['Our system re-\nconstructs indoor scenes.', 'It fails when the scene con', 'tains moving people.'];
+  const check = (quote) => { const { page, verified } = checkQuote({ quote, page: 9 }, pages); return [page, verified]; };
+  assert.deepEqual(check('Our system reconstructs indoor scenes'), [1, true]);
+  assert.deepEqual(check('It fails when the scene contains moving people.'), [2, true]);
+  assert.deepEqual(check('It works in every possible scene.'), [9, false]);
+});
+
+test('NIM replies are validated and used when only that key is set', async (t) => {
+  const schema = { type: 'object', required: ['a'], properties: { a: { type: 'array', items: { type: 'string', enum: ['x'] } } } };
+  assert.ok(matches(schema, { a: ['x'] }));
+  assert.ok(!matches(schema, { a: ['y'] }));
+  assert.ok(!matches(schema, {}));
+
+  const real = globalThis.fetch;
+  process.env.OUTREACH_LLM = 'nim';
+  t.after(() => { globalThis.fetch = real; delete process.env.OUTREACH_LLM; });
+  let content = '```json\n{"subject":"S","body":"B"}\n```';
+  globalThis.fetch = async () => Response.json({ choices: [{ finish_reason: 'stop', message: { content } }] });
+  const profile = JSON.parse(await readFile(new URL('../../src/data/masterProfile.json', import.meta.url), 'utf8'));
+  const input = { professor: { name: 'P' }, paper: { title: 'T' }, facts: {}, profile };
+  assert.deepEqual(await draftEmail(input), { subject: 'S', body: 'B' });
+  content = '{"subject":"S"}';
+  await assert.rejects(draftEmail(input), /incomplete/);
 });

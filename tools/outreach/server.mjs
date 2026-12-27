@@ -4,14 +4,14 @@ import http from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { findProfessors, DEFAULT_QUERY, UpstreamError } from './openalex.mjs';
 import { fetchEmbeddings, s2Id, scoreProfessor } from './similarity.mjs';
-import { describeError, draftEmail, extractFacts } from './claude.mjs';
+import { describeError, draftEmail, extractFacts, modelName } from './llm.mjs';
 
 const PORT = Number(process.env.OUTREACH_PORT) || 8787;
 const ORIGINS = new Set(['http://localhost:3000', 'http://127.0.0.1:3000']);
 const COUNTRIES = new Set(['CA', 'GB', 'IE', 'DE', 'NL', 'SE', 'AU', 'NZ']);
 const CACHE = new URL('./.cache/last-search.json', import.meta.url);
 const PROFILE = new URL('../../src/data/masterProfile.json', import.meta.url);
-const MAX_PDF = 22 * 1024 * 1024; // base64 grows by a third; the API limit is 32 MB
+const MAX_PDF = 60 * 1024 * 1024;
 
 const loadProfile = async () => JSON.parse(await readFile(PROFILE, 'utf8'));
 const loadCache = async () => {
@@ -34,7 +34,7 @@ async function readBody(req) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 32 * 1024 * 1024) throw new HttpError(413, 'File too large (22 MB limit).');
+    if (size > 82 * 1024 * 1024) throw new HttpError(413, 'File too large (60 MB limit).');
     chunks.push(chunk);
   }
   try {
@@ -54,7 +54,7 @@ async function downloadPdf(url) {
 
 export function checkPdf(buffer, hint = '') {
   if (buffer.subarray(0, 1024).indexOf('%PDF-') === -1) throw new HttpError(422, `That is not a PDF. ${hint}`.trim());
-  if (buffer.length > MAX_PDF) throw new HttpError(413, 'PDF is over the 22 MB limit.');
+  if (buffer.length > MAX_PDF) throw new HttpError(413, 'PDF is over the 60 MB limit.');
   return buffer.toString('base64');
 }
 
@@ -62,7 +62,7 @@ const routes = {
   'GET /api/health': async () => ({
     ok: true,
     openAlexKey: Boolean(process.env.OPENALEX_API_KEY),
-    anthropicKey: Boolean(process.env.ANTHROPIC_API_KEY),
+    model: modelName(),
     defaultQuery: DEFAULT_QUERY,
     lastSearch: await loadCache(),
   }),

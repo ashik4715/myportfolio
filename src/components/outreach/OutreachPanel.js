@@ -162,7 +162,7 @@ const OutreachPanel = () => {
             </ul>
             <div className="lg:col-span-3">
               {selected
-                ? <Detail key={selected.id} professor={selected} state={saved[selected.id] || {}} update={(patch) => update(selected.id, patch)} canUseClaude={Boolean(server) && !result.sample} />
+                ? <Detail key={selected.id} professor={selected} state={saved[selected.id] || {}} update={(patch) => update(selected.id, patch)} canUseAi={Boolean(server) && !result.sample} model={server?.model} />
                 : <p className={`text-sm ${c.muted}`}>Select a professor to read their papers, draft an email and export a CV.</p>}
             </div>
           </div>
@@ -172,7 +172,7 @@ const OutreachPanel = () => {
   );
 };
 
-const Detail = ({ professor, state, update, canUseClaude }) => {
+const Detail = ({ professor, state, update, canUseAi, model }) => {
   const c = useStyles();
   const [tab, setTab] = useState('papers');
   const staffSearch = `https://www.google.com/search?q=${encodeURIComponent(`${professor.name} ${professor.university} professor email`)}`;
@@ -198,14 +198,14 @@ const Detail = ({ professor, state, update, canUseClaude }) => {
           <button key={id} type="button" className={c.pill(tab === id)} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
-      {tab === 'papers' && <Papers professor={professor} state={state} update={update} canUseClaude={canUseClaude} onDrafted={() => setTab('email')} />}
+      {tab === 'papers' && <Papers professor={professor} state={state} update={update} canUseAi={canUseAi} model={model} onDrafted={() => setTab('email')} />}
       {tab === 'email' && <Email professor={professor} state={state} update={update} />}
       {tab === 'cv' && <Cv professor={professor} />}
     </section>
   );
 };
 
-const Papers = ({ professor, state, update, canUseClaude, onDrafted }) => {
+const Papers = ({ professor, state, update, canUseAi, model, onDrafted }) => {
   const c = useStyles();
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -244,7 +244,7 @@ const Papers = ({ professor, state, update, canUseClaude, onDrafted }) => {
           <div className="flex flex-wrap items-center gap-4 mt-2 text-sm">
             {p.pdfUrl && <a className={c.link} href={p.pdfUrl} target="_blank" rel="noopener noreferrer">Read PDF</a>}
             {p.pageUrl && <a className={c.link} href={p.pageUrl} target="_blank" rel="noopener noreferrer">Paper page</a>}
-            {canUseClaude && (
+            {canUseAi && (
               <>
                 {p.pdfUrl && <button type="button" className={c.link} disabled={Boolean(busy)} onClick={() => analyze(p)}>Analyze</button>}
                 <label className={`${c.link} cursor-pointer`}>
@@ -254,7 +254,7 @@ const Papers = ({ professor, state, update, canUseClaude, onDrafted }) => {
                 </label>
               </>
             )}
-            {busy === p.id && <span className={c.muted}>Claude is reading the paper…</span>}
+            {busy === p.id && <span className={c.muted}>Reading the paper with {model}, about a minute…</span>}
           </div>
         </article>
       ))}
@@ -266,17 +266,23 @@ const Papers = ({ professor, state, update, canUseClaude, onDrafted }) => {
           {facts.limitations.map((l) => <Fact key={l.quote} label="Limitation" fact={l} />)}
           {!facts.limitations.length && <p>The authors state no limitations.</p>}
           <p><b>Connection to your work ({facts.connection.strength}):</b> {facts.connection.explanation}</p>
-          <p className={c.muted}>Check each quote in the PDF before you rely on it.</p>
-          <button type="button" className={c.primary} disabled={Boolean(busy) || !canUseClaude} onClick={draft}>{busy === 'draft' ? 'Drafting…' : 'Draft email'}</button>
+          <p className={c.muted}>Quotes are checked against the PDF text. The summaries are not, so read those passages yourself.</p>
+          <button type="button" className={c.primary} disabled={Boolean(busy) || !canUseAi} onClick={draft}>{busy === 'draft' ? 'Drafting, can take 2 minutes…' : 'Draft email'}</button>
         </div>
       )}
     </div>
   );
 };
 
-const Fact = ({ label, fact }) => (
-  <p><b>{label}:</b> {fact.summary} <i>“{fact.quote}” (p. {fact.page})</i></p>
-);
+const Fact = ({ label, fact }) => {
+  const c = useStyles();
+  return (
+    <p>
+      <b>{label}:</b> {fact.summary} <i>“{fact.quote}” (p. {fact.page})</i>
+      {fact.verified === false && <span className={`block font-semibold ${c.warn}`}>This quote was not found in the PDF text. Do not use it until you find it yourself.</span>}
+    </p>
+  );
+};
 
 const Email = ({ professor, state, update }) => {
   const c = useStyles();
