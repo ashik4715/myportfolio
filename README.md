@@ -38,9 +38,9 @@ Instead, it will copy all the configuration files and the transitive dependencie
 
 You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
 
-## Professor outreach tool (local only)
+## Professor outreach tool
 
-An extra tab on `/sys-architecture` that finds professors, summarises their papers, drafts emails and exports a tailored CV. It appears only under `npm start`; production builds leave it out.
+An extra tab on `/sys-architecture` that finds professors, summarises their papers, drafts emails and exports a tailored CV. It always appears under `npm start`. The public site has it only after the online setup below.
 
 1. Create `.env.local` in the project root (git ignores it):
 
@@ -53,9 +53,17 @@ An extra tab on `/sys-architecture` that finds professors, summarises their pape
    Never prefix these with `REACT_APP_`: that would publish them. `OUTREACH_LLM=nim|claude` forces one, `NIM_MODEL` picks another NVIDIA model.
 
 2. Run `npm run outreach` in one terminal and `npm start` in another.
-3. Open `http://localhost:3000/myportfolio/#/sys-architecture` and choose **Outreach (local only)**.
+3. Open `http://localhost:3000/myportfolio/#/sys-architecture` and choose **Outreach**.
 
 CV and email facts come only from `src/data/masterProfile.json`. Drafts are kept in your browser. Tests: `npm run test:outreach` and `npm test`.
+
+### Use it from the public site
+
+GitHub Pages cannot hold a secret, so a Vercel function (`api/[action].mjs`) keeps the keys and asks for a password.
+
+1. Import this repository as a project on Vercel. Under **Settings > Environment Variables** add `NVIDIA_API_KEY`, `OPENALEX_API_KEY` and `OUTREACH_PASSWORD` (at least 14 characters, not used anywhere else). Redeploy.
+2. Add the project's address, which is not secret, to `.env.local`: `REACT_APP_OUTREACH_API=https://YOUR-PROJECT.vercel.app`
+3. Run `npm run deploy`, then open `https://ashik4715.github.io/myportfolio/#/sys-architecture?outreach`.
 
 ## Learn More
 

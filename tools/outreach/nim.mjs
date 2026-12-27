@@ -35,7 +35,7 @@ export async function askNim({ system, prompt, schema }) {
   }).catch((error) => {
     throw new NimError(error.name === 'TimeoutError' ? 'NVIDIA NIM took over 4 minutes. Try again.' : `Could not reach NVIDIA NIM: ${error.message}`);
   });
-  if (res.status === 401 || res.status === 403) throw new NimError('NVIDIA rejected the key. Check NVIDIA_API_KEY in .env.local.');
+  if (res.status === 401 || res.status === 403) throw new NimError('NVIDIA rejected the key. Check NVIDIA_API_KEY.');
   if (res.status === 429) throw new NimError('NVIDIA NIM rate limit reached. Try again in a minute.');
   if (!res.ok) throw new NimError(`NVIDIA NIM error ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const choice = (await res.json()).choices?.[0];

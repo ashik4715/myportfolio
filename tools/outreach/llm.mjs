@@ -124,8 +124,8 @@ export function draftEmail({ professor, paper, facts, profile }) {
 }
 
 export function describeError(error) {
-  if (/resolve authentication/.test(error.message)) return 'No AI key found. Add NVIDIA_API_KEY or ANTHROPIC_API_KEY to .env.local and restart npm run outreach.';
-  if (error instanceof Anthropic.AuthenticationError) return 'Claude rejected the credentials. Check ANTHROPIC_API_KEY in .env.local.';
+  if (/resolve authentication/.test(error.message)) return 'No AI key found. Set NVIDIA_API_KEY or ANTHROPIC_API_KEY, then restart (or redeploy on Vercel).';
+  if (error instanceof Anthropic.AuthenticationError) return 'Claude rejected the credentials. Check ANTHROPIC_API_KEY.';
   if (error instanceof Anthropic.RateLimitError) return 'Claude rate limit reached. Try again in a minute.';
   if (error instanceof Anthropic.APIError) return `Claude API error ${error.status ?? ''}: ${error.message}`;
   return error.message;

@@ -74,6 +74,11 @@ export function groupByLastAuthor(works, country) {
   return [...found.values()].sort((a, b) => b.hits - a.hits);
 }
 
+export async function getPaper(id, apiKey) {
+  if (!/^W\d+$/.test(id || '')) throw new UpstreamError('Unknown paper. Search again.', 404);
+  return toPaper(await get(`/works/${id}`, {}, apiKey));
+}
+
 async function mapLimit(items, limit, fn) {
   const out = new Array(items.length);
   let next = 0;

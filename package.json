@@ -8,6 +8,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@react-pdf/renderer": "^4.9.2",
     "framer-motion": "^12.42.2",
     "gh-pages": "^5.0.0",
@@ -15,7 +16,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.5",
-    "react-scripts": "^5.0.1"
+    "react-scripts": "^5.0.1",
+    "unpdf": "^3.1.0"
   },
   "scripts": {
     "predeploy": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts build",
@@ -43,11 +45,9 @@
     ]
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "autoprefixer": "^10.5.4",
     "cross-env": "^10.1.0",
     "postcss": "^8.5.21",
-    "tailwindcss": "^3.4.19",
-    "unpdf": "^3.1.0"
+    "tailwindcss": "^3.4.19"
   }
 }

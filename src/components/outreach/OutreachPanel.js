@@ -7,24 +7,37 @@ import { SLOT, lintEmail, signature } from './emailLint';
 import { SAMPLE } from './sampleData';
 import { cvFileName, lastName, tailorProfile } from './tailor';
 
-const API = 'http://127.0.0.1:8787/api';
+// The public site talks to the Vercel function, which needs a password.
+// `npm start` talks to the local server, which does not.
+const HOSTED = process.env.NODE_ENV === 'development' ? '' : process.env.REACT_APP_OUTREACH_API;
+const API = `${HOSTED || 'http://127.0.0.1:8787'}/api`;
 const STORE = 'outreach-v1';
+const RESULT = 'outreach-result-v1';
+const PASSWORD = 'outreach-password';
+const MAX_HOSTED_UPLOAD = 3.2 * 1024 * 1024; // Vercel accepts 4.5 MB bodies, base64 adds a third
 const COUNTRIES = { CA: 'Canada', GB: 'UK', IE: 'Ireland', AU: 'Australia', NZ: 'New Zealand', DE: 'Germany', NL: 'Netherlands', SE: 'Sweden' };
 
 async function call(path, body) {
-  const res = await fetch(`${API}/${path}`, body && {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  const password = sessionStorage.getItem(PASSWORD);
+  const res = await fetch(`${API}/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      ...(body && { 'Content-Type': 'application/json' }),
+      // Encoded because headers cannot carry Bangla or other non-Latin letters.
+      ...(HOSTED && password && { Authorization: `Bearer ${encodeURIComponent(password)}` }),
+    },
+    body: body && JSON.stringify(body),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || `Request failed (${res.status})`), { status: res.status });
   return data;
 }
 
-const readSaved = () => {
+const readStore = (key, fallback) => {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || {};
+    return JSON.parse(localStorage.getItem(key)) || fallback;
   } catch {
-    return {};
+    return fallback;
   }
 };
 
@@ -54,7 +67,8 @@ const useStyles = () => {
 const OutreachPanel = () => {
   const c = useStyles();
   const [server, setServer] = useState(null); // null: checking, false: offline
-  const [result, setResult] = useState(null);
+  const [locked, setLocked] = useState(false);
+  const [result, setResult] = useState(() => readStore(RESULT, null));
   const [query, setQuery] = useState('');
   const [countries, setCountries] = useState(['CA', 'GB', 'IE', 'AU', 'NZ']);
   const [shown, setShown] = useState('all');
@@ -62,15 +76,21 @@ const OutreachPanel = () => {
   const [selectedId, setSelectedId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(readSaved); // per professor: { facts, paperId, subject, body, sentAt }
+  const [saved, setSaved] = useState(() => readStore(STORE, {})); // per professor: { facts, paperId, subject, body, sentAt }
 
-  useEffect(() => {
-    call('health').then((h) => {
-      setServer(h);
-      setQuery(h.defaultQuery);
-      if (h.lastSearch) setResult(h.lastSearch);
-    }).catch(() => setServer(false));
-  }, []);
+  const connect = () => call('health').then((h) => {
+    setServer(h);
+    setQuery(h.defaultQuery);
+    setLocked(false);
+    setError('');
+  }).catch((e) => {
+    // Without a status the API could not be reached at all.
+    setServer(false);
+    setLocked(Boolean(HOSTED && e.status));
+    if (e.status && !(e.status === 401 && !sessionStorage.getItem(PASSWORD))) setError(e.message);
+  });
+
+  useEffect(() => { connect(); }, []);
 
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(saved)), [saved]);
 
@@ -80,7 +100,9 @@ const OutreachPanel = () => {
     setBusy(true);
     setError('');
     try {
-      setResult(await call('search', { countries, query }));
+      const found = await call('search', { countries, query });
+      setResult(found);
+      localStorage.setItem(RESULT, JSON.stringify(found));
       setShown('all');
       setSelectedId(null);
     } catch (e) {
@@ -95,6 +117,22 @@ const OutreachPanel = () => {
   );
   const selected = professors.find((p) => p.id === selectedId);
   const tabs = ['all', ...new Set((result?.professors || []).map((p) => p.country))];
+
+  if (locked) {
+    return (
+      <form className="max-w-sm w-full mx-auto px-4 py-12 space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          sessionStorage.setItem(PASSWORD, new FormData(e.currentTarget).get('password'));
+          connect();
+        }}>
+        <label className={`block text-sm ${c.muted}`} htmlFor="outreach-password">Password</label>
+        <input id="outreach-password" name="password" type="password" autoComplete="current-password" required className={c.input} />
+        <button type="submit" className={c.primary}>Open</button>
+        {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      </form>
+    );
+  }
 
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12">
@@ -116,12 +154,12 @@ const OutreachPanel = () => {
         </div>
         {server === false && (
           <p className={`text-sm mt-3 ${c.warn}`}>
-            The local API is not running. Start it with <code>npm run outreach</code> and reload, or{' '}
+            {HOSTED ? 'The outreach API could not be reached. Reload to try again, or' : <>The local API is not running. Start it with <code>npm run outreach</code> and reload, or</>}{' '}
             <button type="button" className={c.link} onClick={() => { setResult(SAMPLE); setShown('all'); }}>load sample data</button>.
           </p>
         )}
         {server && !server.openAlexKey && (
-          <p className={`text-sm mt-3 ${c.warn}`}>No OPENALEX_API_KEY in .env.local. Searches share a small free budget and may be refused.</p>
+          <p className={`text-sm mt-3 ${c.warn}`}>OPENALEX_API_KEY is not set. Searches share a small free budget and may be refused.</p>
         )}
         {busy && <p role="status" className={`text-sm mt-3 ${c.muted}`}>Searching OpenAlex and scoring papers. This can take a minute or two when the free services are busy.</p>}
         {error && <p role="alert" className="text-sm mt-3 text-red-500">{error}</p>}
@@ -223,13 +261,20 @@ const Papers = ({ professor, state, update, canUseAi, model, onDrafted }) => {
   };
 
   const analyze = (paper, file) => run(paper.id, async () => {
-    const facts = await call('analyze', { professorId: professor.id, paperId: paper.id, pdfBase64: file ? await toBase64(file) : undefined });
+    if (HOSTED && file?.size > MAX_HOSTED_UPLOAD) throw new Error('Uploads here are limited to 3 MB. Run the tool on your computer for larger PDFs.');
+    const facts = await call('analyze', { paper: { id: paper.id, arxiv: paper.arxiv }, pdfBase64: file ? await toBase64(file) : undefined });
     update({ facts, paperId: paper.id });
   });
 
   const draft = () => run('draft', async () => {
     if (state.body && !window.confirm('Replace your current draft?')) return;
-    const { subject, body } = await call('draft', { professorId: professor.id, paperId: state.paperId, facts: state.facts });
+    const paper = professor.papers.find((p) => p.id === state.paperId);
+    if (!paper) throw new Error('These notes are for a paper no longer listed. Analyze one of the papers above.');
+    const { subject, body } = await call('draft', {
+      professor: { name: professor.name, university: professor.university },
+      paper: { title: paper.title, year: paper.year },
+      facts: state.facts,
+    });
     update({ subject, body: `${body.trim()}\n\n${signature(profile)}` });
     onDrafted();
   });

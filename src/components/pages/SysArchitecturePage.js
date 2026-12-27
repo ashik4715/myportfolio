@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 
-// Private tool: it exists only under `npm start`. Production builds drop the
-// import, so professors who open the public site never see it.
+// Private tool. `npm start` always shows its tab. The public site shows it only
+// when built with REACT_APP_OUTREACH_API and opened with ?outreach in the URL,
+// so visitors do not come across it. The API's password is the real protection.
+const isDev = process.env.NODE_ENV === 'development';
 const OutreachPanel =
-  process.env.NODE_ENV === 'development' ? lazy(() => import('../outreach/OutreachPanel')) : null;
+  isDev || process.env.REACT_APP_OUTREACH_API ? lazy(() => import('../outreach/OutreachPanel')) : null;
 
 const VERSIONS = [
   {
@@ -39,10 +42,12 @@ const VERSIONS = [
 
 const SysArchitecturePage = () => {
   const { isDark } = useTheme();
-  const [version, setVersion] = useState('v1');
+  const [params] = useSearchParams();
+  const canOutreach = Boolean(OutreachPanel) && (isDev || params.has('outreach'));
+  const [version, setVersion] = useState(canOutreach && !isDev ? 'outreach' : 'v1');
   const frameRef = useRef(null);
 
-  const showOutreach = Boolean(OutreachPanel) && version === 'outreach';
+  const showOutreach = canOutreach && version === 'outreach';
   const active = VERSIONS.find((v) => v.id === version) || VERSIONS[0];
   const deckUrl = `${process.env.PUBLIC_URL}/${active.file}`;
 
@@ -110,7 +115,7 @@ const SysArchitecturePage = () => {
               {v.tab}
             </button>
           ))}
-          {OutreachPanel && (
+          {canOutreach && (
             <button
               onClick={() => setVersion('outreach')}
               className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
@@ -121,7 +126,7 @@ const SysArchitecturePage = () => {
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
               }`}
             >
-              Outreach (local only)
+              Outreach
             </button>
           )}
           <div className={`flex-wrap gap-2 ml-0 sm:ml-2 ${showOutreach ? 'hidden' : 'flex'}`}>

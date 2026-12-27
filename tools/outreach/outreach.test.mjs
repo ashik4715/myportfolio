@@ -5,7 +5,7 @@ import { abstractText, findProfessors, groupByLastAuthor, toPaper } from './open
 import { draftEmail, profileForPrompt } from './llm.mjs';
 import { matches } from './nim.mjs';
 import { checkQuote } from './pdf.mjs';
-import { checkPdf, server } from './server.mjs';
+import { checkPdf, handle } from './api.mjs';
 import { s2Id, scoreProfessor, topicFit } from './similarity.mjs';
 
 const author = (id, position, country = 'CA', type = 'education') => ({
@@ -87,12 +87,36 @@ test('non-PDF downloads are rejected', () => {
   assert.ok(checkPdf(Buffer.from('%PDF-1.7')));
 });
 
-test('other websites cannot call the API', async (t) => {
-  await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
-  t.after(() => server.close());
-  const url = `http://127.0.0.1:${server.address().port}/api/health`;
-  assert.equal((await fetch(url, { headers: { Origin: 'https://evil.example' } })).status, 403);
-  assert.equal((await fetch(url, { headers: { Origin: 'http://localhost:3000' } })).status, 200);
+const ask = (hosted, { origin = 'http://localhost:3000', password, method = 'GET', action = 'health' } = {}) =>
+  handle(new Request(`https://api.test/api/${action}`, {
+    method,
+    headers: { ...(origin && { Origin: origin }), ...(password !== undefined && { Authorization: `Bearer ${encodeURIComponent(password)}` }) },
+  }), { hosted });
+
+test('other websites cannot call the API', async () => {
+  assert.equal((await ask(false, { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await ask(false, { origin: '' })).status, 403);
+  assert.equal((await ask(false, { origin: 'https://ashik4715.github.io' })).status, 403);
+  assert.equal((await ask(false)).status, 200);
+  assert.equal((await ask(false, { action: 'constructor' })).status, 404);
+});
+
+test('the hosted API needs a strong password', async (t) => {
+  const before = process.env.OUTREACH_PASSWORD;
+  t.after(() => { if (before === undefined) delete process.env.OUTREACH_PASSWORD; else process.env.OUTREACH_PASSWORD = before; });
+  const origin = 'https://ashik4715.github.io';
+  delete process.env.OUTREACH_PASSWORD;
+  assert.equal((await ask(true, { origin, password: '' })).status, 503);
+  process.env.OUTREACH_PASSWORD = 'short123!';
+  assert.equal((await ask(true, { origin, password: 'short123!' })).status, 503);
+  process.env.OUTREACH_PASSWORD = 'নদী-lathi-megh-42';
+  assert.equal((await ask(true, { origin })).status, 401);
+  assert.equal((await ask(true, { origin, password: 'wrong' })).status, 401);
+  for (const action of ['search', 'analyze', 'draft']) assert.equal((await ask(true, { origin, method: 'POST', action })).status, 401);
+  assert.equal((await ask(true, { origin, password: process.env.OUTREACH_PASSWORD })).status, 200);
+  const preflight = await ask(true, { origin, method: 'OPTIONS' });
+  assert.equal(preflight.status, 204);
+  assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/);
 });
 
 test('Claude calls stream a schema-bound request and reject refusals', async (t) => {

@@ -3,5 +3,11 @@
   "outputDirectory": "build",
   "framework": "create-react-app",
   "devCommand": "npm start",
-  "installCommand": "npm install"
+  "installCommand": "npm install",
+  "functions": {
+    "api/*.mjs": {
+      "maxDuration": 300,
+      "includeFiles": "src/data/masterProfile.json"
+    }
+  }
 }

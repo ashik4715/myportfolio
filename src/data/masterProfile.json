@@ -68,7 +68,7 @@
   ],
   "experience": [
     { "title": "Senior Backend Engineer", "company": "WeGro Global Ltd", "location": "Dhaka, Bangladesh", "dates": "Aug 2024 - Present", "summary": "Backend architecture with NestJS, TypeScript, PostgreSQL and AWS.", "includeInCv": true },
-    { "title": "Middle Software Engineer", "company": "Indetechs", "location": "", "dates": "", "summary": "", "includeInCv": false, "_todo": "Not on the portfolio or LinkedIn link checked so far. Add dates, then set includeInCv to true (and fix WeGro's end date if it has ended)." },
+    { "title": "Middle Software Engineer", "company": "Indetechs", "location": "", "dates": "", "summary": "", "includeInCv": false, "_todo": "Add dates and a summary, then set includeInCv to true." },
     { "title": "Junior Software Consultant", "company": "Commerce Connection Ltd", "location": "Chobham, United Kingdom", "dates": "Sep 2023 - Jan 2024", "summary": "Full-stack development for enterprise clients with EDI integrations.", "includeInCv": true },
     { "title": "Lead PHP Developer", "company": "MNB Technology", "location": "Dhaka, Bangladesh", "dates": "May 2019 - Nov 2022", "summary": "Led PHP and Laravel development, including journal publishing platforms.", "includeInCv": true },
     { "title": "Laravel Intern", "company": "Mazegeek Incorporation", "location": "Dhaka, Bangladesh", "dates": "Jan 2019 - Apr 2019", "summary": "Laravel web development.", "includeInCv": true }
