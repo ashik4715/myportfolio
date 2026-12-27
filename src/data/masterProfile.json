@@ -1,0 +1,85 @@
+{
+  "_readme": "Single source of truth for the CV and emails. Only add facts you can prove. Entries with includeInCv=false are never printed or sent to Claude.",
+  "name": "Md Ashikur Rahman",
+  "headline": "Senior Software Engineer",
+  "email": "ashikurjhalak@gmail.com",
+  "links": {
+    "portfolio": "https://jholok.vercel.app",
+    "scholar": "https://scholar.google.com/citations?user=gHEq_2YAAAAJ&hl=en",
+    "github": "https://github.com/ashik4715",
+    "linkedin": "https://www.linkedin.com/in/ashikur-rahman-0a272ba1/"
+  },
+  "publicationNameNote": "Also published as A. Jhalak and A. Rahman.",
+  "researchInterests": [
+    { "label": "RGB-D 3D reconstruction and surface fusion", "keywords": ["3d reconstruction", "rgb-d", "fusion", "surface", "mapping", "gaussian splatting", "radiance field"] },
+    { "label": "Depth sensing and sensor pose estimation", "keywords": ["depth", "pose", "slam", "localization", "odometry", "lidar", "point cloud", "robot"] },
+    { "label": "Image processing", "keywords": ["image", "segmentation", "detection", "recognition", "vision"] },
+    { "label": "Data visualization and data mining", "keywords": ["visualization", "data mining", "classification", "rendering", "graphics"] }
+  ],
+  "publications": [
+    {
+      "id": "kinect-2019",
+      "title": "Kinect 3D Reconstruction Fusion Mapping with C# Algorithm by RGB-D Sensor",
+      "authors": ["A. Rahman", "S. R. Mehedy", "R. M. Rahman"],
+      "selfIndex": 0,
+      "venue": "1st International Conference on Advances in Science, Engineering and Robotics Technology (ICASERT)",
+      "year": 2019,
+      "doi": "10.1109/ICASERT.2019.8934596",
+      "matchSeed": true,
+      "keywords": ["3d reconstruction", "rgb-d", "depth", "fusion", "surface", "mapping", "pose", "slam", "indoor", "kinect", "point cloud"],
+      "summary": "Indoor 3D surface reconstruction with a Microsoft Kinect depth camera: data pre-processing, sensor pose estimation, fusion of depth data and surface extraction, implemented in C#."
+    },
+    {
+      "id": "kinect-2018",
+      "title": "Applications Using Microsoft Kinect Sensor with Robust Solutions and Algorithms",
+      "authors": ["A. Jhalak", "U. Roy", "S. R. Mehedy"],
+      "selfIndex": 0,
+      "venue": "International Journal of Engineering Research & Technology (IJERT), 7(02), 189-194",
+      "year": 2018,
+      "doi": "10.17577/ijertv7is020102",
+      "matchSeed": true,
+      "keywords": ["kinect", "depth", "sensor", "rgb-d", "gesture", "tracking", "human", "interaction", "robot"],
+      "summary": "Applications of the Microsoft Kinect depth sensor and the algorithms behind them."
+    },
+    {
+      "id": "rules-2018",
+      "title": "Classification rules comparison into data mining concept",
+      "authors": ["S. R. Mehedy", "A. Jhalak"],
+      "selfIndex": 1,
+      "venue": "",
+      "year": 2018,
+      "doi": "",
+      "matchSeed": false,
+      "keywords": ["data mining", "classification", "machine learning", "rules"],
+      "summary": "Comparison of classification rules in data mining."
+    },
+    {
+      "id": "network-2017",
+      "title": "An Industrial Networking: Security Instructions and Panacea",
+      "authors": ["S. R. Mehedy", "A. Jhalak", "M. A. Alam"],
+      "selfIndex": 1,
+      "venue": "FLE Learning, Oxford Conference Series, 81-91",
+      "year": 2017,
+      "doi": "",
+      "matchSeed": false,
+      "keywords": ["network", "security", "industrial", "iot"],
+      "summary": "Security practices for industrial networks."
+    }
+  ],
+  "experience": [
+    { "title": "Senior Backend Engineer", "company": "WeGro Global Ltd", "location": "Dhaka, Bangladesh", "dates": "Aug 2024 - Present", "summary": "Backend architecture with NestJS, TypeScript, PostgreSQL and AWS.", "includeInCv": true },
+    { "title": "Middle Software Engineer", "company": "Indetechs", "location": "", "dates": "", "summary": "", "includeInCv": false, "_todo": "Not on the portfolio or LinkedIn link checked so far. Add dates, then set includeInCv to true (and fix WeGro's end date if it has ended)." },
+    { "title": "Junior Software Consultant", "company": "Commerce Connection Ltd", "location": "Chobham, United Kingdom", "dates": "Sep 2023 - Jan 2024", "summary": "Full-stack development for enterprise clients with EDI integrations.", "includeInCv": true },
+    { "title": "Lead PHP Developer", "company": "MNB Technology", "location": "Dhaka, Bangladesh", "dates": "May 2019 - Nov 2022", "summary": "Led PHP and Laravel development, including journal publishing platforms.", "includeInCv": true },
+    { "title": "Laravel Intern", "company": "Mazegeek Incorporation", "location": "Dhaka, Bangladesh", "dates": "Jan 2019 - Apr 2019", "summary": "Laravel web development.", "includeInCv": true }
+  ],
+  "skills": [
+    { "group": "Vision and imaging", "items": ["C#", "Microsoft Kinect / RGB-D sensors", "Image processing", "C++"], "keywords": ["3d reconstruction", "rgb-d", "depth", "image", "vision", "slam", "point cloud", "kinect", "rendering"] },
+    { "group": "Programming", "items": ["Python", "TypeScript", "JavaScript", "Java", "PHP"], "keywords": ["learning", "software", "neural", "algorithm"] },
+    { "group": "Backend and data", "items": ["NestJS", "Node.js", "Laravel", "PostgreSQL", "MySQL"], "keywords": ["database", "platform", "system", "web", "distributed"] },
+    { "group": "Cloud and delivery", "items": ["AWS", "Docker", "CI/CD", "Git"], "keywords": ["cloud", "edge", "distributed", "real-time", "deployment"] }
+  ],
+  "education": [
+    { "degree": "BSc in Computer Science and Engineering", "institution": "BRAC University, Dhaka, Bangladesh", "dates": "2013 - 2018", "detail": "Specialization: image processing, data visualization", "gpa": "CGPA 2.76 / 4.00" }
+  ]
+}

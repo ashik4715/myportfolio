@@ -1,6 +1,11 @@
 import { motion } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+
+// Private tool: it exists only under `npm start`. Production builds drop the
+// import, so professors who open the public site never see it.
+const OutreachPanel =
+  process.env.NODE_ENV === 'development' ? lazy(() => import('../outreach/OutreachPanel')) : null;
 
 const VERSIONS = [
   {
@@ -37,6 +42,7 @@ const SysArchitecturePage = () => {
   const [version, setVersion] = useState('v1');
   const frameRef = useRef(null);
 
+  const showOutreach = Boolean(OutreachPanel) && version === 'outreach';
   const active = VERSIONS.find((v) => v.id === version) || VERSIONS[0];
   const deckUrl = `${process.env.PUBLIC_URL}/${active.file}`;
 
@@ -62,7 +68,7 @@ const SysArchitecturePage = () => {
                 Choose a preview below.
               </p>
             </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
+            <div className={`items-center gap-3 flex-shrink-0 ${showOutreach ? 'hidden' : 'flex'}`}>
               <a
                 href={deckUrl}
                 target="_blank"
@@ -104,7 +110,21 @@ const SysArchitecturePage = () => {
               {v.tab}
             </button>
           ))}
-          <div className="flex flex-wrap gap-2 ml-0 sm:ml-2">
+          {OutreachPanel && (
+            <button
+              onClick={() => setVersion('outreach')}
+              className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
+                showOutreach
+                  ? 'bg-portavia-green text-black'
+                  : isDark
+                    ? 'bg-portavia-gray text-white hover:bg-portavia-gray/80'
+                    : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+              }`}
+            >
+              Outreach (local only)
+            </button>
+          )}
+          <div className={`flex-wrap gap-2 ml-0 sm:ml-2 ${showOutreach ? 'hidden' : 'flex'}`}>
             {active.features.map((f) => (
               <span
                 key={f}
@@ -117,13 +137,19 @@ const SysArchitecturePage = () => {
             ))}
           </div>
         </div>
-        <p className={`text-sm mt-3 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+        <p className={`text-sm mt-3 ${showOutreach ? 'hidden' : ''} ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
           <b className={isDark ? 'text-white' : 'text-gray-900'}>{active.title}</b> — {active.blurb}
         </p>
       </div>
 
+      {showOutreach && (
+        <Suspense fallback={<p className="text-center py-12 text-gray-500">Loading…</p>}>
+          <OutreachPanel />
+        </Suspense>
+      )}
+
       {/* Deck */}
-      <motion.div
+      {!showOutreach && <motion.div
         key={active.id}
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -146,7 +172,7 @@ const SysArchitecturePage = () => {
         <p className={`text-xs mt-3 text-center ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
           Tip: click inside the deck first, then use ← → arrow keys to navigate slides.
         </p>
-      </motion.div>
+      </motion.div>}
     </div>
   );
 };
