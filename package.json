@@ -25,6 +25,7 @@
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts start",
     "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts build",
     "outreach": "node --env-file-if-exists=.env.local tools/outreach/server.mjs",
+    "outreach:app": "npm run outreach -- --app",
     "test": "react-scripts test",
     "test:outreach": "node --test tools/outreach/outreach.test.mjs",
     "eject": "react-scripts eject"

@@ -52,7 +52,7 @@ An extra tab on `/sys-architecture` that finds professors, summarises their pape
 
    Never prefix these with `REACT_APP_`: that would publish them. `OUTREACH_LLM=nim|claude` forces one, `NIM_MODEL` picks another NVIDIA model.
 
-2. Run `npm run outreach` in one terminal and `npm start` in another.
+2. Run `npm run outreach:app`. Press Ctrl+C to stop it.
 3. Open `http://localhost:3000/myportfolio/#/sys-architecture` and choose **Outreach**.
 
 CV and email facts come only from `src/data/masterProfile.json`. Drafts are kept in your browser. Tests: `npm run test:outreach` and `npm test`.
